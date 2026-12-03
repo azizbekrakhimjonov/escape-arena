@@ -351,8 +351,6 @@ function setMode(next){
   mode=next;
   const puzzle=mode==='puzzle', online=mode==='online';
   press('play',mode==='play');press('puzzle',puzzle);press('online',online);
-  get('title').textContent=puzzle?'Shaxmat masalalari':online?'Onlayn shaxmat':'Shaxmat o‘yini';
-  get('subtitle').textContent=puzzle?`${puzzles.length} ta masalada mat, hujum va himoyani mashq qiling.`:online?'Do‘stingiz bilan xona kodi orqali o‘ynang.':'Botga qarshi o‘ynang yoki ikki kishi bo‘lib kuch sinashing.';
   get('settingsTitle').textContent=puzzle?'Masala tanlash':online?'Onlayn xona':'O‘yin sozlamalari';
   get('restart').textContent=puzzle?'Qayta urinish':'Yangi o‘yin';
   get('gameOptions').hidden=mode!=='play';

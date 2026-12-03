@@ -15,7 +15,7 @@ db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT 
 const find=db.prepare('SELECT state FROM rooms WHERE id=?');
 const insert=db.prepare('INSERT INTO rooms VALUES (?,?)');
 const update=db.prepare('UPDATE rooms SET state=? WHERE id=?');
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.txt':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml'};
 const times=[0,3,5,10,15];
 const other=color=>color==='w'?'b':'w';
 const roomKey=()=>randomBytes(5).toString('hex').toUpperCase();

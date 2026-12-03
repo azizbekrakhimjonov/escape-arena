@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121714">
-<meta name="description" content="3D shaxmat o‘ynang, bot bilan mashq qiling va 100 ta shaxmat masalasini yeching.">
+<meta name="description" content="3D shaxmat o‘ynang, bot bilan mashq qiling va 140 ta shaxmat masalasini yeching.">
 <title>Shaxmat Arena</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <header class="top"><div class="wrap top-inner"><a class="brand" href="./"><span class="brand-icon">♞</span> Shaxmat<span>Arena</span></a><nav aria-label="O‘yin rejimi"><button id="play" class="active" aria-pressed="true">O‘yin</button><button id="puzzle" aria-pressed="false">Masalalar</button><button id="online" aria-pressed="false">Onlayn</button></nav></div></header>
 <main class="wrap">
-<header class="intro"><h1 id="title">Shaxmat o‘yini</h1><p id="subtitle">Botga qarshi o‘ynang yoki ikki kishi bo‘lib kuch sinashing.</p></header>
+
 <div class="layout">
 <section class="arena" id="arena" aria-label="Shaxmat doskasi">
 <div class="arena-toolbar">
@@ -26,7 +27,7 @@
 <div class="arena-caption"><span id="cameraHelp">Burchakni o‘zgartirish uchun suring · Kattalashtirish uchun aylantiring yoki ikki barmoqdan foydalaning</span><span id="arenaStatus" role="status" hidden></span></div>
 <div class="player bottom"><span class="avatar light">♞</span><div><strong id="whiteName">Siz</strong><small>Oq donalar</small></div><span id="whiteClock" class="clock" hidden></span><span id="whiteTurn" class="turn">Navbat</span></div>
 <aside id="fullscreenTools" class="glass-tools" aria-label="O‘yin yordami" hidden>
-  <button id="arenaUndo" type="button" aria-label="Yurishni qaytarish" title="Yurishni qaytarish">↶</button>
+  <button id="arenaUndo" type="button" aria-label="Yurishni qaytarish" title="Yurishni qaytarish"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 5 5 5"/><path d="M4 9h9a6 6 0 0 1 0 12h-2"/></svg></button>
   <button id="arenaHint" type="button" aria-label="Yurish tavsiyasi" title="Yurish tavsiyasi">✧</button>
 </aside>
 <dialog id="victory" class="victory" aria-modal="true" aria-labelledby="victoryTitle" hidden>
