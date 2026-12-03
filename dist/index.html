@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121714">
+<meta name="description" content="3D shaxmat o‘ynang, bot bilan mashq qiling va 100 ta shaxmat masalasini yeching.">
+<title>Shaxmat Arena</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="./"><span class="brand-icon">♞</span> Shaxmat<span>Arena</span></a><nav aria-label="O‘yin rejimi"><button id="play" class="active" aria-pressed="true">O‘yin</button><button id="puzzle" aria-pressed="false">Masalalar</button><button id="online" aria-pressed="false">Onlayn</button></nav></div></header>
+<main class="wrap">
+<header class="intro"><h1 id="title">Shaxmat o‘yini</h1><p id="subtitle">Botga qarshi o‘ynang yoki ikki kishi bo‘lib kuch sinashing.</p></header>
+<div class="layout">
+<section class="arena" id="arena" aria-label="Shaxmat doskasi">
+<div class="arena-toolbar">
+  <div class="arena-controls" aria-label="Doska boshqaruvi">
+    <button id="arenaView" type="button" aria-label="2D ko‘rinishga o‘tish">2D</button>
+    <button id="resetAngle" type="button">Burchakni tiklash</button>
+  </div>
+  <button id="fullscreen" type="button" aria-pressed="false"><span aria-hidden="true">⛶</span> <span id="fullscreenLabel">To‘liq ekran</span></button>
+</div>
+<div class="player"><span class="avatar dark">♞</span><div><strong id="blackName">Bot</strong><small>Qora donalar</small></div><span id="blackClock" class="clock" hidden></span><span id="blackTurn" class="turn" hidden>Navbat</span></div>
+<div id="stage"><div id="view3d" aria-hidden="true"></div><div id="board" aria-label="Shaxmat kataklari"></div></div>
+<div class="arena-caption"><span id="cameraHelp">Burchakni o‘zgartirish uchun suring · Kattalashtirish uchun aylantiring yoki ikki barmoqdan foydalaning</span><span id="arenaStatus" role="status" hidden></span></div>
+<div class="player bottom"><span class="avatar light">♞</span><div><strong id="whiteName">Siz</strong><small>Oq donalar</small></div><span id="whiteClock" class="clock" hidden></span><span id="whiteTurn" class="turn">Navbat</span></div>
+<aside id="fullscreenTools" class="glass-tools" aria-label="O‘yin yordami" hidden>
+  <button id="arenaUndo" type="button" aria-label="Yurishni qaytarish" title="Yurishni qaytarish">↶</button>
+  <button id="arenaHint" type="button" aria-label="Yurish tavsiyasi" title="Yurish tavsiyasi">✧</button>
+</aside>
+<dialog id="victory" class="victory" aria-modal="true" aria-labelledby="victoryTitle" hidden>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <div class="victory-card"><span class="victory-crown" aria-hidden="true">♛</span><p class="victory-label">PARTIYA YAKUNLANDI</p><h2 id="victoryTitle">G‘alaba!</h2><p id="victoryText"></p><button id="victoryClose" type="button">Doskani ko‘rish</button></div>
+</dialog>
+<dialog id="promotion"><h2>Piyodani almashtiring</h2><div id="promotionOptions" class="pair"></div><form method="dialog"><button>Bekor qilish</button></form></dialog>
+</section>
+<aside class="settings" aria-label="O‘yin sozlamalari">
+<section class="card game-card">
+<h2 id="settingsTitle">O‘yin sozlamalari</h2>
+<div id="gameOptions">
+<label for="opponent">Raqib</label><select id="opponent"><option value="bot">Botga qarshi</option><option value="local">Ikki kishi · bitta qurilma</option></select>
+<div id="difficulty"><label for="level">Bot darajasi</label><select id="level"><option value="1">1 · Boshlang‘ich</option><option value="2">2 · Oson</option><option value="3" selected>3 · O‘rta</option><option value="4">4 · Qiyin</option><option value="5">5 · Usta</option></select></div>
+<label for="time">Shaxmat soati</label><select id="time"><option value="0" selected>Vaqtsiz</option><option value="3">3 daqiqa</option><option value="5">5 daqiqa</option><option value="10">10 daqiqa</option><option value="15">15 daqiqa</option></select>
+</div>
+<div id="onlineOptions" hidden>
+  <div id="roomEntry">
+    <label for="roomTime">Xona uchun vaqt</label><select id="roomTime"><option value="0" selected>Vaqtsiz</option><option value="3">3 daqiqa</option><option value="5">5 daqiqa</option><option value="10">10 daqiqa</option><option value="15">15 daqiqa</option></select>
+    <button id="createRoom" class="primary">Xona yaratish</button>
+    <label for="roomCode">Xona kodi</label>
+    <div class="room-join"><input id="roomCode" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Xona kodi"><button id="joinRoom">Qo‘shilish</button></div>
+  </div>
+  <div id="roomDetails" hidden>
+    <p>Xona kodi <strong id="roomId"></strong></p>
+    <div class="pair"><button id="copyRoom">Kodni nusxalash</button><button id="leaveRoom">Chiqish</button></div>
+  </div>
+</div>
+<div id="puzzleOptions" hidden><label for="puzzleTheme">Mavzu</label><select id="puzzleTheme"><option value="all">Barcha masalalar</option><option value="mate">Mat</option><option value="fork">Vilka</option><option value="pin">Bog‘lash</option><option value="defensiveMove">Himoya</option><option value="hangingPiece">Himoyasiz dona</option></select><label for="puzzleIndex">Masala</label><select id="puzzleIndex"></select><div class="progress"><span>Yechilgan</span><strong id="puzzleProgress">0 / 140</strong></div><progress id="progressBar" value="0" max="140"></progress><div class="pair"><button id="previous">Oldingi</button><button id="next">Keyingi</button></div><small>Qo‘shimcha mashqlar <a href="https://database.lichess.org/#puzzles">Lichess</a> bazasidan.</small></div>
+<button id="restart" class="primary">Yangi o‘yin</button>
+<button id="undo" class="hint">Yurishni qaytarish</button>
+<button id="hint" class="hint"><span aria-hidden="true">✧</span> Yurish tavsiyasi</button>
+<div id="status" role="status" aria-live="polite">Oq donalar yuradi.</div>
+</section>
+<section class="card">
+<h2>Doska ko‘rinishi</h2>
+<div class="seg" aria-label="Ko‘rinish"><button id="mode3d" class="active" aria-pressed="true">3D</button><button id="mode2d" aria-pressed="false">2D</button></div>
+<label for="themes">Doska uslubi</label><div class="themes" id="themes" role="group" aria-label="Doska uslubi"></div><small id="themeName"></small>
+<label>Dona skini</label><div id="pieceSkins" class="piece-skins" role="group" aria-label="Shaxmat donalari skini"></div>
+</section>
+<section class="card history"><h2>Yurishlar</h2><div id="history">Yurishlar shu yerda ko‘rinadi.</div></section>
+</aside>
+</div>
+</main>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>
