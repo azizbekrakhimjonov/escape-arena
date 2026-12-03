@@ -434,7 +434,7 @@ export function createView(host,onSquare){
       if(facing==='b')orbit.azimuth+=Math.PI;
       render();
     },
-    update(board,theme,marks,targets,last){
+    update(board,theme,marks,targets,last,mistakes=[]){
       const skin=currentPieceSkin();
       for(const color of ['w','b']){
         const palette=materials[color];
@@ -457,6 +457,7 @@ export function createView(host,onSquare){
         const tone=new T.Color(theme[(i+Math.floor(i/8))%2]);
         if(last.includes(sq))tone.lerp(new T.Color('#acd46f'),.45);
         if(marks.includes(sq))tone.lerp(new T.Color('#ffd56a'),.75);
+        if(mistakes.includes(sq))tone.set('#db4545');
         tile.material.color.copy(tone);
         markers[i].visible=targets.includes(sq);
       });

@@ -49,6 +49,7 @@ let puzzleSide='w';
 let remaining=1;
 let tacticPly=0;
 let puzzleComplete=false;
+let mistakeSquares=[];
 let puzzleChoices=[];
 let local=read('local-game',null);
 let credentials=read('room',null);
@@ -224,6 +225,7 @@ function render(){
     cell.style.filter=last.includes(square)?'saturate(1.35) brightness(1.14)':'';
     cell.classList.toggle('mark',marks.includes(square));
     cell.classList.toggle('target',targets.includes(square));
+    cell.classList.toggle('mistake',mistakeSquares.includes(square));
     cell.setAttribute('aria-label',piece?`${square}, ${colors[piece.color].toLowerCase()} ${names[piece.type]}`:square);
     cell.style.color=(i+Math.floor(i/8))%2?'#fff':'#273528';
     cell.replaceChildren();
@@ -239,7 +241,7 @@ function render(){
     try{
       if(!view)view=createView(get('view3d'),choose);
       view.setFacing(flipped?'b':'w');
-      view.update(board,theme.slice(1),marks,targets,last);
+      view.update(board,theme.slice(1),marks,targets,last,mistakeSquares);
     }catch{
       webglFailed=true;viewMode='2d';render();
       status('Qurilmada 3D ishlamadi. Doska 2D ko‘rinishda ochildi.');
@@ -285,12 +287,15 @@ function announceResult(){
   const timeout=flag();
   const winner=mate?opposite(game.turn()):timeout?opposite(timeout):null;
   const won=!!winner&&(mate||game.board().some(row=>row.some(piece=>piece?.color===winner&&piece.type!=='k')));
-  if(!won){if(get('victory').open)get('victory').close();get('victory').hidden=true;announcedResult='';return;}
-  const key=mode+game.fen()+String(timeout);
+  const solvedPuzzle=mode==='puzzle'&&puzzleComplete;
+  if(mode==='puzzle'?!solvedPuzzle:!won){if(get('victory').open)get('victory').close();get('victory').hidden=true;announcedResult='';return;}
+  const key=mode+game.fen()+String(timeout)+(mode==='puzzle'?index:'');
   if(announcedResult===key)return;
   announcedResult=key;
-  get('victoryTitle').textContent=mate?'Mot!':'G‘alaba!';
-  get('victoryText').textContent=`${colors[winner]} donalar g‘alaba qozondi. ${mate?'Chiroyli yakun!':'Raqibning vaqti tugadi.'}`;
+  get('victoryTitle').textContent=solvedPuzzle?'Masala yechildi!':mate?'Mot!':'G‘alaba!';
+  get('puzzleNext').hidden=!solvedPuzzle;
+  get('puzzleNext').textContent=puzzleChoices.indexOf(index)<puzzleChoices.length-1?'Keyingi masala →':'Ro‘yxatga qaytish';
+  get('victoryText').textContent=solvedPuzzle?`${index+1}-masalani muvaffaqiyatli yechdingiz. Barakalla!`:`${colors[winner]} donalar g‘alaba qozondi. ${mate?'Chiroyli yakun!':'Raqibning vaqti tugadi.'}`;
   const confetti=get('confetti');confetti.replaceChildren();
   const palette=['#f8d77f','#a5d8ad','#ffffff','#63b9c5','#dfaa68'];
   for(let i=0;i<54;i++){
@@ -308,6 +313,11 @@ function announceResult(){
 }
 function dismissVictory(){get('victory').close();get('victory').hidden=true;get('fullscreen').focus({preventScroll:true});}
 get('victoryClose').onclick=dismissVictory;
+get('puzzleNext').onclick=()=>{
+  dismissVictory();
+  const next=puzzleChoices.indexOf(index)+1;
+  if(mode==='puzzle'&&next<puzzleChoices.length){index=puzzleChoices[next];reset();}
+};
 get('victory').addEventListener('cancel',event=>{event.preventDefault();dismissVictory();});
 
 function reset(preserve=false){
@@ -316,7 +326,7 @@ function reset(preserve=false){
   if(get('promotion').open)get('promotion').close();
   pendingPromotion=null;
   busy=false;selected=null;recommended=null;last=[];
-  puzzleComplete=false;
+  puzzleComplete=false;mistakeSquares=[];
   if(mode==='puzzle'){
     const puzzle=puzzles[index];
     game=new Chess(puzzle.fen);
@@ -428,8 +438,20 @@ function movePlayer(move){
   if(mode==='puzzle'){
     const puzzle=puzzles[index];
     if(!currentPuzzleMoves().some(candidate=>uci(candidate)===uci(move))){
-      status('Bu yurish masala yechimi emas. Qayta urinib ko‘ring.');
-      selected=null;recommended=null;render();return;
+      const generation=revision;
+      const previousLast=[...last];
+      game.move(move);
+      mistakeSquares=[move.from,move.to];
+      busy=true;selected=null;recommended=null;
+      status('Noto‘g‘ri yurish. Dona avvalgi joyiga qaytadi.');
+      render();
+      setTimeout(()=>{
+        if(generation!==revision)return;
+        game.undo();last=previousLast;mistakeSquares=[];busy=false;
+        status('Qayta urinib ko‘ring. To‘g‘ri yurishni toping.');
+        render();
+      },750);
+      return;
     }
     apply(move);
     if(puzzle.line?tacticPly+1===puzzle.line.length:game.isCheckmate()){
